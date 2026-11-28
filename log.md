@@ -10,6 +10,13 @@ The date is a real calendar day. The action is `ingest`, `query`, `lint`, or `up
 
 A body line that starts with `+`, `~`, `!`, or `>` is a detail: added, changed, a warning, or filed. Other lines are the note. The README has the same rules.
 
+## [2026-11-29] ingest | Visual mockup validator
+
+Filed how a factory validator step compares a built UI with a FigCraft mockup, from a screenshot or a browser MCP, with a severity rubric, a bounded fix loop, and a suggested prompt.
+
++ visual-mockup-validator
+~ cursor-rules
+
 ## [2026-11-27] ingest | Cursor rules
 
 Filed how project rules, user rules, team rules, and AGENTS.md enter Agent context, and which kinds stay out of the prompt until they apply.

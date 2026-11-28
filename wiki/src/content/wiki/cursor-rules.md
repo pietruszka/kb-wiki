@@ -119,3 +119,4 @@ The Rules line is the one this page can shrink. User Rules are easy to miss beca
 - Split domain rules into focused `.mdc` files rather than one large always-on file.
 - Do not use `@path` as a way to force a file into every prompt; paste the lines that must always be present into the rule body.
 - After a change, start a fresh session, say something short, and run `/context` to see whether the Rules line moved.
+- Keep a step-specific prompt, such as the validator prompt in [[visual-mockup-validator]], in a glob-scoped or manually applied rule or skill instead of an always-on rule, so it costs nothing on turns that do not need it.
