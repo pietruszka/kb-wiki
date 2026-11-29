@@ -6,7 +6,7 @@ import { afterAll, expect, test } from 'vitest';
 import { articleRehypePlugins, articleRemarkPlugins } from './article-markdown';
 import { bindMermaidPanels, expandMermaid, toggleMermaidSource } from './mermaid-panel';
 import { closeMermaidBrowser, hiddenMermaidSource } from './mermaid-render';
-import { mermaidDiagramType } from './mermaid-type';
+import { mermaidDiagramType, mermaidHeading } from './mermaid-type';
 
 const fixtureDir = fileURLToPath(new URL('../fixtures/wiki', import.meta.url));
 const articleUrl = new URL('../fixtures/article.md', import.meta.url);
@@ -32,6 +32,9 @@ test('mermaidDiagramType reads the first line of the fence', () => {
   expect(mermaidDiagramType('graph LR\n  A --> B')).toBe('flowchart');
   expect(mermaidDiagramType('%% comment\nsequenceDiagram\n  Alice->>Bob: hi')).toBe('sequence');
   expect(mermaidDiagramType('   ')).toBe('diagram');
+  expect(mermaidHeading('flowchart TD\n  A --> B')).toBe('flowchart TD');
+  expect(mermaidHeading('%% comment\nsequenceDiagram\n  Alice->>Bob: hi')).toBe('sequenceDiagram');
+  expect(mermaidHeading('   ')).toBe('diagram');
 });
 
 test('a blockquote becomes a callout and a kicker stays plain text', async () => {
@@ -69,6 +72,8 @@ test('a mermaid fence becomes a panel, and source and expand work', async () => 
   expect(html).toContain('data-testid="wiki.mermaid"');
   expect(html).toContain('data-diagram="flowchart"');
   expect(html).toContain('MERMAID · flowchart · rendered at build');
+  expect(html).toContain('MERMAID · flowchart TD');
+  expect(html).toContain('mermaid-label-short');
   expect(html).toContain('[ source ]');
   expect(html).toContain('[ expand ]');
   expect(html).toContain('hover a node → linked page');

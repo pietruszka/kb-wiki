@@ -1,7 +1,7 @@
 import { fromHtml } from 'hast-util-from-html';
 import type { HastNode } from './rehype-index-wikilinks';
 import { renderMermaidSvg, type MermaidTheme } from './mermaid-render';
-import { mermaidDiagramType } from './mermaid-type';
+import { mermaidDiagramType, mermaidHeading } from './mermaid-type';
 
 type MarkdownFile = {
   path?: string;
@@ -66,9 +66,18 @@ function themeSvg(theme: MermaidTheme, svg: string): HastNode {
   ]);
 }
 
+function panelBar(label: string, shortLabel: string, controls: HastNode[]): HastNode {
+  return element('div', { className: ['mermaid-bar'] }, [
+    element('p', { className: ['mermaid-label'] }, [text(label)]),
+    element('p', { className: ['mermaid-label', 'mermaid-label-short'] }, [text(shortLabel)]),
+    element('div', { className: ['mermaid-controls'] }, controls),
+  ]);
+}
+
 async function panelFor(source: string, index: number, file: string): Promise<HastNode> {
   const type = mermaidDiagramType(source);
   const label = `MERMAID · ${type} · rendered at build`;
+  const shortLabel = `MERMAID · ${mermaidHeading(source)}`;
   let dark: string;
   let light: string;
   try {
@@ -82,33 +91,30 @@ async function panelFor(source: string, index: number, file: string): Promise<Ha
     'figure',
     { className: ['mermaid-panel'], 'data-testid': 'wiki.mermaid', 'data-diagram': type },
     [
-      element('div', { className: ['mermaid-bar'] }, [
-        element('p', { className: ['mermaid-label'] }, [text(label)]),
-        element('div', { className: ['mermaid-controls'] }, [
-          element(
-            'button',
-            {
-              type: 'button',
-              className: ['mermaid-control'],
-              'data-mermaid-action': 'source',
-              'data-testid': 'wiki.mermaid.source',
-              'aria-expanded': 'false',
-              'aria-controls': sourceId,
-            },
-            [text('[ source ]')],
-          ),
-          element(
-            'button',
-            {
-              type: 'button',
-              className: ['mermaid-control'],
-              'data-mermaid-action': 'expand',
-              'data-testid': 'wiki.mermaid.expand',
-              'aria-haspopup': 'dialog',
-            },
-            [text('[ expand ]')],
-          ),
-        ]),
+      panelBar(label, shortLabel, [
+        element(
+          'button',
+          {
+            type: 'button',
+            className: ['mermaid-control'],
+            'data-mermaid-action': 'source',
+            'data-testid': 'wiki.mermaid.source',
+            'aria-expanded': 'false',
+            'aria-controls': sourceId,
+          },
+          [text('[ source ]')],
+        ),
+        element(
+          'button',
+          {
+            type: 'button',
+            className: ['mermaid-control'],
+            'data-mermaid-action': 'expand',
+            'data-testid': 'wiki.mermaid.expand',
+            'aria-haspopup': 'dialog',
+          },
+          [text('[ expand ]')],
+        ),
       ]),
       element('div', { className: ['mermaid-canvas'] }, [themeSvg('dark', dark), themeSvg('neutral', light)]),
       element(
@@ -124,8 +130,7 @@ async function panelFor(source: string, index: number, file: string): Promise<Ha
       ),
       element('p', { className: ['mermaid-hint'] }, [text('hover a node → linked page')]),
       element('dialog', { className: ['mermaid-dialog'] }, [
-        element('div', { className: ['mermaid-bar'] }, [
-          element('p', { className: ['mermaid-label'] }, [text(label)]),
+        panelBar(label, shortLabel, [
           element(
             'button',
             { type: 'button', className: ['mermaid-control'], 'data-mermaid-action': 'close' },

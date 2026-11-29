@@ -10,6 +10,12 @@ The date is a real calendar day. The action is `ingest`, `query`, `lint`, or `up
 
 A body line that starts with `+`, `~`, `!`, or `>` is a detail: added, changed, a warning, or filed. Other lines are the note. The README has the same rules.
 
+## [2026-11-29] update | Mermaid charts match the mockup
+
+Flowchart nodes are measured in Inter, and the panel follows the dark and light mockups, including the short mobile header. The validator chart names the role classes.
+
+~ visual-mockup-validator
+
 ## [2026-11-29] ingest | Visual mockup validator
 
 Filed how a factory validator step compares a built UI with a FigCraft mockup, from a screenshot or a browser MCP, with a severity rubric, a bounded fix loop, and a suggested prompt.

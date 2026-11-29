@@ -66,7 +66,15 @@ A blockquote is a callout. To give it a kicker, make the first paragraph plain t
 > Filed from a query. See [[llm-wiki]].
 ```
 
-A fenced block whose language is `mermaid` is drawn when the site builds. The panel names the diagram type from the first line of the fence.
+A fenced block whose language is `mermaid` is drawn when the site builds. The panel names the diagram type from the first line of the fence. Below 768 px the label is that first line, such as `MERMAID · flowchart TD`, and the source control is hidden.
+
+A flowchart node can take one role class. The build defines the colours, so the page only names the class:
+
+- `key` marks the step the diagram is about. An edge that leaves a key node is cyan and glowing, unless that edge has a role of its own.
+- `decision` draws a pill, not a diamond. Use a rectangle: `D[Question?]:::decision`.
+- `ok` is a passing result. An edge into it is green, as is an edge labeled `yes`.
+- `warn` is a failing or revise result. An edge into it is amber, as is an edge labeled `no`.
+- `loop` uses the warn colours on a node. An edge labeled `loop`, or an edge id classed `loop`, is amber and dashed. `J loopBack@--> B` then `class loopBack loop` is a loop with no extra label.
 
 ## index.md
 

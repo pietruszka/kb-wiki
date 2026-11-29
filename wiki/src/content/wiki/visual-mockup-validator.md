@@ -73,15 +73,16 @@ If there is no approved mockup, the step should skip and say so in the report. I
 flowchart TD
   A[Inputs: mockup PNG, spec, tokens, build] --> B[Normalize viewport, DPR, theme, fonts, motion, data]
   B --> C[Capture screenshot or browser MCP page]
-  C --> D{Capture valid?}
-  D -->|blank, error page, wrong size| E[Fail the capture, fix the setup, not the UI]
+  C --> D[Capture valid?]:::decision
+  D -->|blank, error page, wrong size| E[Fail the capture, fix the setup, not the UI]:::warn
   D -->|valid| F[Cheap checks: diff image, region list, token and computed style reads]
-  F --> G[Vision judge with checklist, side by side, diff, crops]
-  G --> H{Highest severity}
-  H -->|none or minor| I[Pass with evidence for the human]
-  H -->|blocker or major, round under 2| J[Findings go to the builder]
-  J --> B
-  H -->|blocker or major, cap reached, same finding back, or new blocker| K[Stop and escalate to the human]
+  F --> G[Vision judge with checklist, side by side, diff, crops]:::key
+  G --> H[Highest severity]:::decision
+  H -->|none or minor| I[Pass with evidence for the human]:::ok
+  H -->|blocker or major, round under 2| J[Findings go to the builder]:::warn
+  J loopBack@--> B
+  class loopBack loop
+  H -->|blocker or major, cap reached, same finding back, or new blocker| K[Stop and escalate to the human]:::warn
 ```
 
 Two things in the flow matter more than the rest. The capture is validated before anything is judged, because a login page or a 404 compared against a mockup produces confident nonsense. And the cheap checks run before the vision judge, so the judge gets pointers instead of searching a whole screen.
