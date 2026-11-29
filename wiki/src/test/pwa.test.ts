@@ -145,8 +145,8 @@ test('activate deletes only outdated kb-wiki caches and claims clients', async (
   const names = await worker.caches.keys();
   expect(names).not.toContain('kb-wiki-shell-0');
   expect(names).toContain('factory-shell-v3');
-  expect(names).toContain('kb-wiki-shell-1');
-  expect(names.filter((name) => name.startsWith('kb-wiki-'))).toEqual(['kb-wiki-shell-1']);
+  expect(names).toContain('kb-wiki-shell-2');
+  expect(names.filter((name) => name.startsWith('kb-wiki-'))).toEqual(['kb-wiki-shell-2']);
   expect(worker.claimed()).toBe(1);
   expect(await cachedText(worker, `${ORIGIN}/factory/`)).toBe('factory');
 });

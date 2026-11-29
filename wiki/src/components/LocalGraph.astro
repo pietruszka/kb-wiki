@@ -20,6 +20,11 @@ const cx = 180;
 const cy = 96;
 const ring = neighbours.length === 1 ? 70 : 78;
 
+function graphLabel(value: string): string {
+  const max = 16;
+  return value.length <= max ? value : `${value.slice(0, max - 1).trimEnd()}…`;
+}
+
 const points = neighbours.map((neighbour, index) => {
   const angle =
     neighbours.length === 1 ? -Math.PI / 2 : -Math.PI / 2 + (2 * Math.PI * index) / neighbours.length;
@@ -35,16 +40,15 @@ const points = neighbours.map((neighbour, index) => {
 ---
 
 <section
-  class="wiki-section wiki-local"
+  class="rail-card rail-graph wiki-local"
   aria-labelledby="wiki-local-title"
   data-testid="wiki.local"
   data-pagefind-ignore="all"
 >
-  <div class="wiki-section-head">
-    <h2 id="wiki-local-title">Local graph</h2>
-    <a class="local-open" href={sitePath('/graph')} data-testid="wiki.local.open">Open graph</a>
+  <div class="rail-card-head">
+    <h2 id="wiki-local-title">Local graph · 1 hop</h2>
+    <a class="local-open" href={sitePath('/graph')} data-testid="wiki.local.open">open graph ↗</a>
   </div>
-  <p class="wiki-count">1 hop</p>
   {
     neighbours.length === 0 ? (
       <p class="wiki-empty" data-testid="wiki.local.empty">
@@ -79,7 +83,7 @@ const points = neighbours.map((neighbour, index) => {
       <circle class="local-halo" cx={cx} cy={cy} r="18" />
       <circle cx={cx} cy={cy} r="7" fill={fillFor(type)} />
       <text x={cx} y={cy + 20} text-anchor="middle">
-        {title}
+        {graphLabel(title)}
       </text>
     </g>
     {
@@ -91,9 +95,10 @@ const points = neighbours.map((neighbour, index) => {
           data-testid="wiki.local.link"
           data-slug={point.slug}
         >
+          <title>{point.title}</title>
           <circle cx={point.x} cy={point.y} r="5" fill={fillFor(point.type)} />
           <text x={point.labelX} y={point.labelY} text-anchor={point.anchor}>
-            {point.title}
+            {graphLabel(point.title)}
           </text>
         </a>
       ))

@@ -1,0 +1,57 @@
+---
+import { docsGroups, type DocsPage } from '../lib/docs-nav';
+import { PAGE_TYPES } from '../lib/page-types';
+import { sitePath } from '../lib/paths';
+
+interface Props {
+  pages: DocsPage[];
+  current: string;
+}
+
+const { pages, current } = Astro.props;
+const groups = docsGroups(pages);
+---
+
+<aside class="docs-sidebar" data-testid="wiki.sidebar" data-pagefind-ignore="all">
+  <div class="docs-sidebar-inner">
+    <nav aria-label="Wiki pages">
+      {
+        groups.map((group) => {
+          const meta = PAGE_TYPES[group.type];
+          const open = group.pages.some((page) => page.slug === current);
+          return (
+            <details class="docs-group" data-type={group.type} open={open}>
+              <summary>
+                <span class="docs-group-label">
+                  {meta.glyph} {meta.label}
+                </span>
+                <span class="docs-group-count">{group.pages.length}</span>
+              </summary>
+              <ul class="docs-pages">
+                {group.pages.map((page) => (
+                  <li>
+                    <a
+                      href={page.href}
+                      aria-current={page.slug === current ? 'page' : undefined}
+                      data-testid="wiki.sidebar.link"
+                      title={page.title}
+                    >
+                      {page.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          );
+        })
+      }
+    </nav>
+    <p class="docs-sidebar-foot">
+      <a href={sitePath('/')}>index.md</a>
+      <span aria-hidden="true"> · </span>
+      <a href={sitePath('/log')}>log.md</a>
+      <span aria-hidden="true"> · </span>
+      <a href={sitePath('/tags')}>tags</a>
+    </p>
+  </div>
+</aside>

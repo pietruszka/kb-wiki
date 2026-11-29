@@ -13,7 +13,7 @@ interface Props {
   indexed?: boolean;
   searchable?: boolean;
   testId?: string;
-  width?: 'column' | 'wide' | 'full';
+  width?: 'column' | 'wide' | 'full' | 'docs';
 }
 
 const {
@@ -53,7 +53,7 @@ const swBoot = serviceWorkerRegisterScript();
   <body>
     <a class="skip" href="#content" data-pagefind-ignore="all">Skip to content</a>
     <div
-      class:list={['hud', { 'hud-wide': width === 'wide' || width === 'full' }]}
+      class:list={['hud', { 'hud-wide': width === 'wide' || width === 'full', 'hud-docs': width === 'docs' }]}
       data-testid="layout.backdrop"
       aria-hidden="true"
     >
@@ -62,7 +62,14 @@ const swBoot = serviceWorkerRegisterScript();
       <TopBar current={current} />
       <main id="content" class="main">
         <article
-          class:list={['article', { 'article-wide': width === 'wide', 'article-full': width === 'full' }]}
+          class:list={[
+            'article',
+            {
+              'article-wide': width === 'wide',
+              'article-full': width === 'full',
+              'article-docs': width === 'docs',
+            },
+          ]}
           data-testid={testId}
         >
           <slot />
