@@ -400,10 +400,66 @@
   background: rgba(0, 0, 0, 0.72);
 }
 
+.mermaid-zoom {
+  display: none;
+}
+
+.mermaid-stage {
+  width: max-content;
+  height: max-content;
+  transform-origin: 0 0;
+}
+
+html.mermaid-scroll-lock,
+html.mermaid-scroll-lock body {
+  overflow: hidden;
+}
+
 @media (max-width: 767px) {
-  .mermaid-panel,
-  .mermaid-dialog {
+  .mermaid-panel {
     border-radius: 8px;
+  }
+
+  .mermaid-dialog[open] {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding:
+      env(safe-area-inset-top, 0px)
+      env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px)
+      env(safe-area-inset-left, 0px);
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .mermaid-dialog[open] .mermaid-bar {
+    flex: none;
+  }
+
+  .mermaid-dialog[open] .mermaid-zoom {
+    display: flex;
+    flex: none;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .mermaid-dialog[open] .mermaid-canvas {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
   }
 
   .mermaid-bar {

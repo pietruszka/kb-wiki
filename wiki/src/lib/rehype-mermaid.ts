@@ -66,6 +66,19 @@ function themeSvg(theme: MermaidTheme, svg: string): HastNode {
   ]);
 }
 
+function zoomButton(action: string, label: string, name: string): HastNode {
+  return element(
+    'button',
+    {
+      type: 'button',
+      className: ['mermaid-control'],
+      'data-mermaid-action': action,
+      'aria-label': name,
+    },
+    [text(label)],
+  );
+}
+
 function panelBar(label: string, shortLabel: string, controls: HastNode[]): HastNode {
   return element('div', { className: ['mermaid-bar'] }, [
     element('p', { className: ['mermaid-label'] }, [text(label)]),
@@ -131,6 +144,11 @@ async function panelFor(source: string, index: number, file: string): Promise<Ha
       element('p', { className: ['mermaid-hint'] }, [text('hover a node → linked page')]),
       element('dialog', { className: ['mermaid-dialog'] }, [
         panelBar(label, shortLabel, [
+          element('div', { className: ['mermaid-zoom'] }, [
+            zoomButton('zoom-out', '−', 'Zoom out'),
+            zoomButton('zoom-fit', 'fit', 'Fit chart'),
+            zoomButton('zoom-in', '+', 'Zoom in'),
+          ]),
           element(
             'button',
             { type: 'button', className: ['mermaid-control'], 'data-mermaid-action': 'close' },
