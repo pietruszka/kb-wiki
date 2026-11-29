@@ -25,6 +25,37 @@ Other commands, from `wiki/`:
 
 `astro.config.ts` sets `site` to `https://pietruszka.github.io` and `base` to `/kb-wiki`. A custom domain later is a change to those two values: `site` becomes the domain, and `base` becomes `/`.
 
+## Install on a phone
+
+The published site is an installable app scoped to `/kb-wiki/`. Its service worker and caches stay inside that path, so they do not collide with another app on this origin, such as `/factory/`.
+
+`npm run dev` does not register the worker. `npm run preview`, after a build, does. That is the local check for installability.
+
+### Android, Chrome
+
+1. Open https://pietruszka.github.io/kb-wiki/ in Chrome.
+2. Use the install prompt, or the browser menu, and choose **Install app**.
+3. Open **kb-wiki** from the home screen or the app drawer.
+4. To uninstall, long-press the icon and choose **App info**, then uninstall. Chrome's menu also lists installed apps.
+
+### iPhone, Safari
+
+1. Open https://pietruszka.github.io/kb-wiki/ in Safari.
+2. Tap **Share**, then **Add to Home Screen**.
+3. To remove it, long-press the home screen icon and choose **Remove App**.
+
+### Offline
+
+Turn on airplane mode and open the home screen app. A page you already opened while online opens from the phone. An address you have not opened shows the offline page, with a link back to the index.
+
+### Cache version
+
+`wiki/public/sw.js` starts with `CACHE_VERSION`. Bump that string when a cache-first file keeps the same URL and must be replaced. The Pagefind index under `/kb-wiki/pagefind/` is cache-first and keeps its filenames, so a new index needs a bump. Hashed files under `/kb-wiki/_astro/` change name when their bytes change, so a normal page edit does not. Bump it as well when installed copies should drop saved pages.
+
+On activate, the worker deletes caches whose names start with `kb-wiki-` and are not the current version. It leaves every other cache, including one belonging to `/factory/`.
+
+Regenerate the icons from `wiki/public/favicon.svg` with `npm run icons` in `wiki/`. The PNGs in `wiki/public/icons/` are committed.
+
 ## Pages
 
 Wiki pages live in `wiki/src/content/wiki` as Markdown or MDX. The build checks frontmatter: `type`, `title`, `summary`, `tags`, `sources`, `updated`, and `status` (`draft`, `stable`, or `stale`). Invalid frontmatter fails the build.

@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sitePath } from '../lib/paths';
+---
+
+<BaseLayout
+  title="Offline"
+  description="This page is not saved on this device."
+  indexed={false}
+  searchable={false}
+  testId="offline.page"
+>
+  <h1 class="display">You are offline.</h1>
+  <p class="lede">This page is not saved on this device. Pages you already opened stay available.</p>
+  <p><a href={sitePath('/')}>Back to the index</a></p>
+</BaseLayout>

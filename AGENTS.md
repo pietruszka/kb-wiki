@@ -97,6 +97,10 @@ What changed, in a sentence or two.
 
 `raw/` is committed and public. Commit a source when Piotr is willing to publish it: notes he wrote, or a document whose licence allows republication. For a copyrighted or paywalled source, commit a link and his notes, and leave the full text out. Ingest one source at a time. The detail is in `raw/README.md`.
 
+## Installed app
+
+The site is a PWA. The manifest, icons, and service worker live in `wiki/public/` and are scoped to `/kb-wiki/`. They do not share a worker or a cache with another app on this origin. `CACHE_VERSION` in `wiki/public/sw.js` names the caches. Bump it when a cache-first URL must be replaced, or when installed copies should drop saved pages. Activate deletes caches named `kb-wiki-*` that are not the current version, and leaves every other cache. Phone install and uninstall steps are in the README.
+
 ## Checks
 
 From `wiki/`:

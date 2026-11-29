@@ -14,11 +14,15 @@ const fixtureSite = fileURLToPath(new URL('../fixtures/pagefind-site', import.me
 
 describe('built site', () => {
   beforeAll(() => {
+    // Vitest sets BASE_URL to '/'. Astro would bake that into import.meta.env.BASE_URL
+    // and drop the /kb-wiki prefix. The production build does not set it.
+    const env = { ...process.env };
+    delete env.BASE_URL;
     execFileSync('npm', ['run', 'build'], {
       cwd: wikiRoot,
       stdio: 'pipe',
       timeout: 180000,
-      env: process.env,
+      env,
     });
   }, 180000);
 
@@ -79,6 +83,26 @@ describe('built site', () => {
       expect(result.content ?? '').not.toContain('[[');
       for (const sub of result.sub_results ?? []) expect(sub.excerpt ?? '').not.toContain('[[');
     }
+  });
+
+  test('the built site ships the manifest, the service worker, and the offline page', async () => {
+    const manifest = JSON.parse(await readFile(join(dist, 'manifest.webmanifest'), 'utf8'));
+    expect(manifest.id).toBe('/kb-wiki/');
+    expect(manifest.scope).toBe('/kb-wiki/');
+    expect(manifest.start_url).toBe('/kb-wiki/');
+    expect(manifest.display).toBe('standalone');
+    const sw = await readFile(join(dist, 'sw.js'), 'utf8');
+    expect(sw).toContain("const CACHE_PREFIX = 'kb-wiki-'");
+    expect(sw).toContain('skipWaiting');
+    expect(sw).toContain('clients.claim');
+    const home = await readFile(join(dist, 'index.html'), 'utf8');
+    expect(home).toContain('rel="manifest"');
+    expect(home).toContain('href="/kb-wiki/manifest.webmanifest"');
+    expect(home).toContain("navigator.serviceWorker.register(scope + 'sw.js', { scope: scope })");
+    expect(home).toContain('const scope = "/kb-wiki/"');
+    const offline = await readFile(join(dist, 'offline/index.html'), 'utf8');
+    expect(offline).toContain('You are offline.');
+    expect(offline).toContain('data-pagefind-ignore="all"');
   });
 });
 
