@@ -3,6 +3,7 @@ import '../styles/global.css';
 import TopBar from '../components/TopBar.astro';
 import type { NavId } from '../lib/nav';
 import { sitePath } from '../lib/paths';
+import { serviceWorkerRegisterScript } from '../lib/pwa';
 import { themeBootScript } from '../lib/theme';
 
 interface Props {
@@ -10,27 +11,44 @@ interface Props {
   description: string;
   current?: NavId;
   indexed?: boolean;
+  searchable?: boolean;
   testId?: string;
   width?: 'column' | 'wide' | 'full';
 }
 
-const { title, description, current, indexed = true, testId, width = 'column' } = Astro.props;
+const {
+  title,
+  description,
+  current,
+  indexed = true,
+  searchable = true,
+  testId,
+  width = 'column',
+} = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const boot = themeBootScript();
+const swBoot = serviceWorkerRegisterScript();
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-pagefind-ignore={searchable ? undefined : 'all'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#07080B" />
+    <meta name="theme-color" content="#07080b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)" />
     <script is:inline set:html={boot}></script>
     <title>{title} · kb-wiki</title>
     <meta name="description" content={description} />
     {indexed ? null : <meta name="robots" content="noindex" />}
     {canonical && indexed ? <link rel="canonical" href={canonical.href} /> : null}
+    <link rel="manifest" href={sitePath('manifest.webmanifest')} />
     <link rel="icon" href={sitePath('favicon.svg')} />
+    <link rel="apple-touch-icon" href={sitePath('icons/apple-touch-icon.png')} />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="kb-wiki" />
+    <script is:inline set:html={swBoot}></script>
   </head>
   <body>
     <a class="skip" href="#content" data-pagefind-ignore="all">Skip to content</a>

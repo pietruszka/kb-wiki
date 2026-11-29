@@ -16,8 +16,10 @@ export function resolveTheme(stored: string | null, prefersDark: boolean): Theme
 export function applyTheme(theme: Theme, root: HTMLElement = document.documentElement): void {
   root.dataset.theme = theme;
   root.style.colorScheme = theme;
-  const meta = root.ownerDocument.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', THEME_COLORS[theme]);
+  const color = THEME_COLORS[theme];
+  for (const meta of root.ownerDocument.querySelectorAll('meta[name="theme-color"]')) {
+    meta.setAttribute('content', color);
+  }
 }
 
 /**
@@ -40,8 +42,14 @@ export function themeBootScript(): string {
   const apply = (theme) => {
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#F5F7FA' : '#07080B');
+    const color = theme === 'light' ? ${JSON.stringify(THEME_COLORS.light)} : ${JSON.stringify(THEME_COLORS.dark)};
+    const listed = typeof document.querySelectorAll === 'function'
+      ? document.querySelectorAll('meta[name="theme-color"]')
+      : null;
+    const metas = listed && listed.length
+      ? listed
+      : [document.querySelector('meta[name="theme-color"]')].filter(Boolean);
+    for (const meta of metas) meta.setAttribute('content', color);
   };
   apply(resolve(read(), media.matches));
   if (typeof media.addEventListener === 'function') {

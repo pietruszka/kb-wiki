@@ -1,6 +1,6 @@
 import { runInNewContext } from 'node:vm';
 import { expect, test } from 'vitest';
-import { THEME_COLORS, THEME_STORAGE_KEY, resolveTheme, themeBootScript } from './theme';
+import { THEME_COLORS, THEME_STORAGE_KEY, applyTheme, resolveTheme, themeBootScript } from './theme';
 
 interface BootResult {
   root: { dataset: Record<string, string> };
@@ -84,3 +84,47 @@ test('boot script can be inlined without closing the script element', () => {
   expect(themeBootScript()).not.toContain('</');
   expect(themeBootScript()).toContain(THEME_STORAGE_KEY);
 });
+
+test('boot script updates every theme-color meta', () => {
+  const metas = [fakeMeta(), fakeMeta()];
+  const root = { dataset: {} as Record<string, string>, style: { colorScheme: '' } };
+  runInNewContext(themeBootScript(), {
+    document: {
+      documentElement: root,
+      querySelectorAll: (selector: string) => (selector === 'meta[name="theme-color"]' ? metas : []),
+      querySelector: () => null,
+    },
+    localStorage: { getItem: () => null },
+    window: {
+      matchMedia: () => ({
+        matches: true,
+        addEventListener() {},
+      }),
+    },
+  });
+  expect(metas.map((meta) => meta.content)).toEqual([THEME_COLORS.dark, THEME_COLORS.dark]);
+});
+
+test('applyTheme paints every theme-color meta', () => {
+  const metas = [fakeMeta(), fakeMeta()];
+  const root = {
+    dataset: {} as Record<string, string>,
+    style: { colorScheme: '' },
+    ownerDocument: {
+      querySelectorAll: (selector: string) => (selector === 'meta[name="theme-color"]' ? metas : []),
+    },
+  };
+  applyTheme('light', root as unknown as HTMLElement);
+  expect(root.dataset.theme).toBe('light');
+  expect(root.style.colorScheme).toBe('light');
+  expect(metas.map((meta) => meta.content)).toEqual([THEME_COLORS.light, THEME_COLORS.light]);
+});
+
+function fakeMeta() {
+  return {
+    content: '',
+    setAttribute(_name: string, value: string) {
+      this.content = value;
+    },
+  };
+}
