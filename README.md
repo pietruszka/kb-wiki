@@ -66,6 +66,20 @@ A page with no inbound wikilink fails the build. The error names the file and th
 
 The home page, the tag list, and the source list are built from that frontmatter. There is no hand-maintained list of pages on the site. The nav Index is the home page. Log, Tags, Sources, and Graph are pages.
 
+A `mermaid` fence is drawn at build time. The panel label uses the diagram type. Below 768 px the label is the first line of the fence, such as `MERMAID · flowchart TD`, and `[ source ]` is hidden. The diagram keeps its own width and scrolls sideways inside the panel.
+
+Flowchart role classes, defined by the build:
+
+| Class | Use it for | Edge that follows |
+| --- | --- | --- |
+| `key` | The step the diagram is about | An edge leaving it is cyan, with a glow |
+| `decision` | A question, drawn as a pill: `D[Question?]:::decision` | |
+| `ok` | A passing result | An edge into it, or labeled `yes`, is green |
+| `warn` | A failing or revise result | An edge into it, or labeled `no`, is amber |
+| `loop` | The same colours as `warn` on a node | An edge labeled `loop`, or `class edgeId loop`, is amber and dashed |
+
+An edge role wins over the cyan key edge. `yes`, `no`, and `loop` are the label words, matched in full.
+
 ## Log
 
 [`log.md`](log.md) at the repository root is an append-only changelog. Add a new entry directly under the introduction, above the older entries. Do not edit an entry after it is written.

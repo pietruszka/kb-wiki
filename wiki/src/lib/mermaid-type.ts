@@ -1,9 +1,18 @@
-/** The panel label uses the diagram kind from the first line of the fence. */
-export function mermaidDiagramType(source: string): string {
-  const line = source
+function firstStatement(source: string): string | undefined {
+  return source
     .split('\n')
     .map((entry) => entry.trim())
     .find((entry) => entry.length > 0 && !entry.startsWith('%%'));
+}
+
+/** The narrow panel label uses the first line of the fence, such as `flowchart TD`. */
+export function mermaidHeading(source: string): string {
+  return firstStatement(source) ?? 'diagram';
+}
+
+/** The panel label uses the diagram kind from the first line of the fence. */
+export function mermaidDiagramType(source: string): string {
+  const line = firstStatement(source);
   if (!line) return 'diagram';
   const head = line.split(/[\s:{]/)[0]?.toLowerCase() ?? 'diagram';
   if (head === 'graph' || head === 'flowchart') return 'flowchart';

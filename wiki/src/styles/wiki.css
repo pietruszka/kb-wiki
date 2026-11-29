@@ -273,20 +273,29 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  box-sizing: border-box;
+  height: 36px;
   min-height: 36px;
-  padding: 10px 16px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--border);
   background: var(--mermaid-head-bg);
 }
 
 .article .mermaid-label {
   margin: 0;
+  overflow: hidden;
   color: var(--quiet);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.4px;
   line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mermaid-label-short {
+  display: none;
 }
 
 .mermaid-controls {
@@ -315,14 +324,25 @@
 }
 
 .mermaid-canvas {
+  overflow-x: auto;
   padding: 16px 12px 8px;
 }
 
 .mermaid-canvas svg {
   display: block;
-  width: 100%;
+  width: auto;
   max-width: none;
   height: auto;
+}
+
+.mermaid-svg .node rect {
+  rx: 8px;
+  ry: 8px;
+}
+
+.mermaid-svg .node.decision rect {
+  rx: 20px;
+  ry: 20px;
 }
 
 .mermaid-svg[data-mermaid-theme='light'] {
@@ -378,6 +398,111 @@
 
 .mermaid-dialog::backdrop {
   background: rgba(0, 0, 0, 0.72);
+}
+
+.mermaid-zoom {
+  display: none;
+}
+
+.mermaid-stage {
+  width: max-content;
+  height: max-content;
+  transform-origin: 0 0;
+}
+
+html.mermaid-scroll-lock,
+html.mermaid-scroll-lock body {
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .mermaid-panel {
+    border-radius: 8px;
+  }
+
+  .mermaid-dialog[open] {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding:
+      env(safe-area-inset-top, 0px)
+      env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px)
+      env(safe-area-inset-left, 0px);
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .mermaid-dialog[open] .mermaid-bar {
+    flex: none;
+  }
+
+  .mermaid-dialog[open] .mermaid-zoom {
+    display: flex;
+    flex: none;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .mermaid-dialog[open] .mermaid-canvas {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .mermaid-bar {
+    gap: 8px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0 12px;
+  }
+
+  .article .mermaid-label:not(.mermaid-label-short) {
+    display: none;
+  }
+
+  .article .mermaid-label-short {
+    display: block;
+    color: var(--mermaid-hint);
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    line-height: 13px;
+  }
+
+  .mermaid-control[data-mermaid-action='source'] {
+    display: none;
+  }
+
+  .mermaid-control {
+    font-size: 10px;
+    line-height: 13px;
+  }
+
+  .mermaid-control[data-mermaid-action='expand'] {
+    color: var(--quiet);
+  }
+
+  .mermaid-svg .node rect {
+    rx: 6px;
+    ry: 6px;
+  }
+
+  .mermaid-svg .node.decision rect {
+    rx: 18px;
+    ry: 18px;
+  }
 }
 
 .wiki-body :not(pre) > code {
