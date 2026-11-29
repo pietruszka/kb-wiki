@@ -3,7 +3,7 @@
 // installed copies should drop saved pages. Activate deletes caches named
 // kb-wiki-* that are not this generation. Caches for other apps on this origin,
 // including /factory/, stay.
-const CACHE_VERSION = '1';
+const CACHE_VERSION = '2';
 const CACHE_PREFIX = 'kb-wiki-';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const PAGES_CACHE = `${CACHE_PREFIX}pages-${CACHE_VERSION}`;

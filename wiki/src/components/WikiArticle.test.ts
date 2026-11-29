@@ -113,6 +113,72 @@ test('sources are citations and leave out fields the page does not have', async 
   expect(html).not.toContain('ingested');
 });
 
+test('the desktop article lists pages by type, the contents, and the rail in that order', async () => {
+  const html = await article({
+    ...baseProps,
+    minutes: 2,
+    headings: [
+      { depth: 2, slug: 'what-the-build-checks', text: 'What the build checks' },
+      { depth: 3, slug: 'a-nested-note', text: 'A nested note' },
+    ],
+    pages: [
+      { slug: 'llm-wiki', title: 'LLM wiki', type: 'concept', href: '/kb-wiki/llm-wiki/' },
+      { slug: 'backlink', title: 'Backlink', type: 'concept', href: '/kb-wiki/backlink/' },
+      { slug: 'obsidian', title: 'Obsidian', type: 'entity', href: '/kb-wiki/obsidian/' },
+      { slug: 'slip-box', title: 'Slip box', type: 'source', href: '/kb-wiki/slip-box/' },
+    ],
+  });
+  expect(html).toContain('data-testid="wiki.sidebar"');
+  expect(html).toContain('data-pagefind-ignore="all"');
+  const sidebar = html.slice(html.indexOf('data-testid="wiki.sidebar"'), html.indexOf('data-testid="wiki.breadcrumb"'));
+  expect(sidebar.indexOf('Backlink')).toBeLessThan(sidebar.indexOf('LLM wiki'));
+  expect(sidebar.indexOf('Concept')).toBeLessThan(sidebar.indexOf('Entity'));
+  expect(sidebar.indexOf('Entity')).toBeLessThan(sidebar.indexOf('Source'));
+  expect(sidebar).toContain('href="/kb-wiki/obsidian/"');
+  expect(sidebar).toContain('aria-current="page"');
+  expect(sidebar).not.toContain('href="/kb-wiki/slip-box/" aria-current');
+  expect(html).toContain(`href="${sitePath('/')}"`);
+  expect(html).toContain(`href="${sitePath('/log')}"`);
+  expect(html).toContain(`href="${sitePath('/tags')}"`);
+
+  expect(html).toContain('href="#what-the-build-checks"');
+  expect(html).toContain('What the build checks');
+  expect(html).not.toContain('href="#a-nested-note"');
+  expect(html).toContain('href="#wiki-sources-title"');
+  expect(html).toContain('data-testid="wiki.toc"');
+  expect(html).toContain('01');
+  expect(html).toContain('2 min');
+  expect(html).toContain('aria-current="location"');
+
+  const bodyAt = html.indexOf('data-testid="wiki.body"');
+  const sourcesAt = html.indexOf('data-testid="wiki.sources"');
+  const tocAt = html.indexOf('data-testid="wiki.toc"');
+  const backlinksAt = html.indexOf('data-testid="wiki.backlinks"');
+  const graphAt = html.indexOf('data-testid="wiki.local"');
+  expect(bodyAt).toBeLessThan(sourcesAt);
+  expect(sourcesAt).toBeLessThan(tocAt);
+  expect(tocAt).toBeLessThan(backlinksAt);
+  expect(backlinksAt).toBeLessThan(graphAt);
+  expect(html).toContain('data-testid="wiki.pager.prev"');
+  expect(html).toContain('href="/kb-wiki/backlink/"');
+  expect(html).not.toContain('data-testid="wiki.pager.next"');
+});
+
+test('a long backlink list keeps the rest behind the more control', async () => {
+  const links = Array.from({ length: 6 }, (_, index) => ({
+    slug: `page-${index}`,
+    title: `Page ${index}`,
+    summary: 'A longer summary that should be shortened on the rail for the card.',
+    type: 'concept' as const,
+    href: `/kb-wiki/page-${index}/`,
+  }));
+  const html = await article({ ...baseProps, backlinks: links, pages: [] });
+  expect(html).toContain('data-testid="wiki.backlinks.more"');
+  expect(html).toContain('+ 1 more backlinks');
+  expect(html.match(/data-testid="wiki\.backlinks\.link"/g)).toHaveLength(6);
+  expect(html).toContain('…A longer summary that should be shortened on…');
+});
+
 test('a page with no inbound links and no sources says so', async () => {
   const html = await article({ ...baseProps, backlinks: [], sources: [], tags: [], neighbours: [] });
   expect(html).toContain('data-testid="wiki.backlinks.empty"');

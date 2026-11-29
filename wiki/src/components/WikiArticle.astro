@@ -1,6 +1,14 @@
 ---
+import DocsSidebar from './DocsSidebar.astro';
 import LocalGraph from './LocalGraph.astro';
 import PageTypeBadge from './PageTypeBadge.astro';
+import {
+  adjacentPages,
+  articleToc,
+  railExcerpt,
+  visibleBacklinks,
+  type DocsPage,
+} from '../lib/docs-nav';
 import type { GraphNeighbour } from '../lib/graph';
 import { countNoun, formatWikiDate, sourceCitationMeta } from '../lib/format';
 import { sitePath } from '../lib/paths';
@@ -19,13 +27,35 @@ interface Props {
   status: PageStatus;
   backlinks: Backlink[];
   neighbours?: GraphNeighbour[];
+  pages?: DocsPage[];
+  headings?: { depth: number; slug: string; text: string }[];
+  minutes?: number;
 }
 
-const { slug, type, title, summary, tags, sources, updated, status, backlinks, neighbours = [] } = Astro.props;
+const {
+  slug,
+  type,
+  title,
+  summary,
+  tags,
+  sources,
+  updated,
+  status,
+  backlinks,
+  neighbours = [],
+  pages = [],
+  headings = [],
+  minutes = 1,
+} = Astro.props;
 const updatedIso = formatWikiDate(updated);
+const toc = articleToc(headings);
+const { shown, rest } = visibleBacklinks(backlinks);
+const { previous, next } = adjacentPages(pages, slug);
+const first = toc[0];
 ---
 
-<div class="wiki" data-type={type} data-testid="wiki.entry">
+<div class="wiki docs-layout" data-type={type} data-testid="wiki.entry">
+  <DocsSidebar pages={pages} current={slug} />
   {/* Filters stay out of the excerpt. Pagefind still reads them from here. */}
   <span data-pagefind-filter={`type:${type}`} data-pagefind-meta={`type:${type}`}></span>
   <span data-pagefind-filter={`status:${status}`} data-pagefind-meta={`status:${status}`}></span>
@@ -33,122 +63,214 @@ const updatedIso = formatWikiDate(updated);
     <span data-pagefind-filter={`tag:${tag}`}></span>
   ))}
   {tags.length > 0 && <span data-pagefind-meta={`tags:${tags.join(', ')}`}></span>}
-  <nav class="wiki-crumb" aria-label="Breadcrumb" data-testid="wiki.breadcrumb" data-pagefind-ignore="all">
-    <a href={sitePath('/')}>Index</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{slug}</span>
-  </nav>
-  <div class="wiki-kicker">
-    <PageTypeBadge type={type} />
-    {
-      tags.length > 0 && (
-        <ul class="wiki-tags" data-testid="wiki.tags">
-          {tags.map((tag) => (
-            <li>
-              <span class="wiki-tag">#{tag}</span>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-  </div>
-  <div data-pagefind-body>
-  <h1 class="wiki-title" data-testid="wiki.title">{title}</h1>
-  <p class="wiki-summary" data-testid="wiki.summary">{summary}</p>
-  <div class="wiki-meta" data-testid="wiki.meta" data-pagefind-ignore="all">
-    <span class="wiki-status" data-status={status} data-testid="wiki.meta.status">{status}</span>
-    <span class="wiki-dot" aria-hidden="true">·</span>
-    <span data-testid="wiki.meta.updated">
-      Updated <time datetime={updatedIso}>{updatedIso}</time>
-    </span>
-    <span class="wiki-dot" aria-hidden="true">·</span>
-    <span data-testid="wiki.meta.sources">{countNoun(sources.length, 'source', 'sources')}</span>
-  </div>
-  <div class="wiki-body" data-testid="wiki.body">
-    <slot />
-  </div>
-  </div>
-  <section
-    class="wiki-section"
-    aria-labelledby="wiki-backlinks-title"
-    data-testid="wiki.backlinks"
-    data-pagefind-ignore="all"
-  >
-    <div class="wiki-section-head">
-      <h2 id="wiki-backlinks-title">Backlinks</h2>
-      <p class="wiki-count" data-testid="wiki.backlinks.count">
-        {countNoun(backlinks.length, 'page', 'pages')}
-      </p>
-    </div>
-    {
-      backlinks.length === 0 ? (
-        <p class="wiki-empty" data-testid="wiki.backlinks.empty">
-          No pages link here yet.
-        </p>
-      ) : (
-        <ul class="backlink-list">
-          {backlinks.map((link) => (
-            <li>
-              <a
-                href={link.href}
-                class:list={['wikilink', `wikilink-${link.type}`]}
-                data-type={link.type}
-                data-testid="wiki.backlinks.link"
-              >
-                {link.title}
-              </a>
-              <p>{link.summary}</p>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-  </section>
-  <LocalGraph title={title} type={type} neighbours={neighbours} />
-  <section
-    class="wiki-section"
-    aria-labelledby="wiki-sources-title"
-    data-testid="wiki.sources"
-    data-pagefind-ignore="all"
-  >
-    <div class="wiki-section-head">
-      <h2 id="wiki-sources-title">Sources</h2>
-      <p class="wiki-count" data-testid="wiki.sources.count">
-        {countNoun(sources.length, 'source', 'sources')}
-      </p>
-    </div>
-    {
-      sources.length === 0 ? (
-        <p class="wiki-empty" data-testid="wiki.sources.empty">
-          No sources filed on this page.
-        </p>
-      ) : (
-        <ol class="source-list">
-          {sources.map((source, index) => {
-            const meta = sourceCitationMeta(source.url, updatedIso);
-            return (
-              <li class="source-cite">
-                <span class="source-index">[{index + 1}]</span>
-                <div class="source-cite-body">
-                  {source.url ? (
-                    <a class="source-title" href={source.url} rel="noreferrer" data-testid="wiki.sources.link">
-                      {source.title}
-                    </a>
-                  ) : (
-                    <span class="source-title">{source.title}</span>
-                  )}
-                  {meta && <p class="source-meta">{meta}</p>}
-                </div>
+  <div class="docs-lead">
+    <nav class="wiki-crumb" aria-label="Breadcrumb" data-testid="wiki.breadcrumb" data-pagefind-ignore="all">
+      <a href={sitePath('/')}>Index</a>
+      <span aria-hidden="true">/</span>
+      <span>{type}</span>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{slug}</span>
+    </nav>
+    <div class="wiki-kicker">
+      <PageTypeBadge type={type} />
+      {
+        tags.length > 0 && (
+          <ul class="wiki-tags" data-testid="wiki.tags">
+            {tags.map((tag) => (
+              <li>
+                <span class="wiki-tag">#{tag}</span>
               </li>
-            );
-          })}
-        </ol>
-      )
-    }
-  </section>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+  <div class="docs-pagefind" data-pagefind-body>
+    <h1 class="wiki-title docs-title" data-testid="wiki.title">{title}</h1>
+    <p class="wiki-summary docs-summary" data-testid="wiki.summary">{summary}</p>
+    <div class="wiki-meta docs-meta" data-testid="wiki.meta" data-pagefind-ignore="all">
+      <span class="wiki-status" data-status={status} data-testid="wiki.meta.status">{status}</span>
+      <span class="wiki-dot" aria-hidden="true">·</span>
+      <span data-testid="wiki.meta.updated">
+        Updated <time datetime={updatedIso}>{updatedIso}</time>
+      </span>
+      <span class="wiki-dot" aria-hidden="true">·</span>
+      <span data-testid="wiki.meta.sources">{countNoun(sources.length, 'source', 'sources')}</span>
+    </div>
+    <div class="wiki-body docs-copy" data-testid="wiki.body">
+      <slot />
+    </div>
+  </div>
+  <div class="docs-sources">
+    <section
+      class="wiki-section"
+      aria-labelledby="wiki-sources-title"
+      data-testid="wiki.sources"
+      data-pagefind-ignore="all"
+    >
+      <div class="wiki-section-head">
+        <h2 id="wiki-sources-title">Sources</h2>
+        <p class="wiki-count" data-testid="wiki.sources.count">
+          {countNoun(sources.length, 'source', 'sources')}
+        </p>
+      </div>
+      {
+        sources.length === 0 ? (
+          <p class="wiki-empty" data-testid="wiki.sources.empty">
+            No sources filed on this page.
+          </p>
+        ) : (
+          <ol class="source-list">
+            {sources.map((source, index) => {
+              const meta = sourceCitationMeta(source.url, updatedIso);
+              return (
+                <li class="source-cite">
+                  <span class="source-index">[{index + 1}]</span>
+                  <div class="source-cite-body">
+                    {source.url ? (
+                      <a class="source-title" href={source.url} rel="noreferrer" data-testid="wiki.sources.link">
+                        {source.title}
+                      </a>
+                    ) : (
+                      <span class="source-title">{source.title}</span>
+                    )}
+                    {meta && <p class="source-meta">{meta}</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )
+      }
+    </section>
+  </div>
+  {
+    (previous || next) && (
+      <nav class="docs-pager" aria-label="Adjacent pages" data-testid="wiki.pager" data-pagefind-ignore="all">
+        {
+          previous ? (
+            <a class="docs-pager-link docs-pager-prev" href={previous.href} data-testid="wiki.pager.prev">
+              <span class="docs-pager-kicker">← Prev</span>
+              <span class="docs-pager-title">{previous.title}</span>
+            </a>
+          ) : (
+            <span></span>
+          )
+        }
+        {
+          next ? (
+            <a class="docs-pager-link docs-pager-next" href={next.href} data-testid="wiki.pager.next">
+              <span class="docs-pager-kicker">Next →</span>
+              <span class="docs-pager-title">{next.title}</span>
+            </a>
+          ) : (
+            <span></span>
+          )
+        }
+      </nav>
+    )
+  }
+  <aside class="docs-rail" data-testid="wiki.rail" data-pagefind-ignore="all">
+    <details class="rail-toc" data-testid="wiki.toc">
+      <summary class="rail-summary">
+        <span class="rail-summary-kicker">On this page</span>
+        <span class="rail-summary-current" data-testid="wiki.toc.current">{first?.text}</span>
+        <span class="rail-summary-count" data-testid="wiki.toc.count">1/{toc.length}</span>
+      </summary>
+      <div class="rail-panel">
+        <nav class="rail-card" aria-labelledby="wiki-toc-title">
+          <div class="rail-card-head rail-desktop-head">
+            <h2 id="wiki-toc-title">On this page</h2>
+            <p class="rail-read">
+              <span data-testid="wiki.toc.read">0% read</span>
+              <span aria-hidden="true"> · </span>
+              <span data-testid="wiki.toc.minutes">{minutes} min</span>
+            </p>
+          </div>
+          <div class="rail-progress rail-desktop-head" data-testid="wiki.toc.progress">
+            <span class="rail-progress-bar" data-testid="wiki.toc.bar" style="width: 0%"></span>
+          </div>
+          <ol class="toc-list">
+            {
+              toc.map((item, index) => (
+                <li>
+                  <a
+                    class="toc-link"
+                    href={`#${item.id}`}
+                    aria-current={index === 0 ? 'location' : undefined}
+                    data-testid="wiki.toc.link"
+                  >
+                    <span class="toc-index">{item.index}</span>
+                    <span class="toc-text">{item.text}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </div>
+    </details>
+    <details class="rail-backlinks" data-testid="wiki.backlinks" data-pagefind-ignore="all">
+      <summary class="rail-summary">
+        <span class="rail-summary-kicker">Backlinks</span>
+        <span class="rail-summary-note">
+          {countNoun(backlinks.length, 'page', 'pages')} · local graph
+        </span>
+      </summary>
+      <div class="rail-panel rail-stack">
+        <section class="rail-card" aria-labelledby="wiki-backlinks-title">
+          <div class="rail-card-head rail-desktop-head">
+            <h2 id="wiki-backlinks-title">↳ Backlinks</h2>
+            <p class="rail-read" data-testid="wiki.backlinks.count">
+              {countNoun(backlinks.length, 'page', 'pages')}
+            </p>
+          </div>
+          {
+            backlinks.length === 0 ? (
+              <p class="wiki-empty" data-testid="wiki.backlinks.empty">
+                No pages link here yet.
+              </p>
+            ) : (
+              <ul class="rail-links">
+                {shown.map((link) => (
+                  <li>
+                    <a href={link.href} data-type={link.type} data-testid="wiki.backlinks.link">
+                      {link.title}
+                    </a>
+                    <p>{railExcerpt(link.summary)}</p>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+          {
+            rest.length > 0 && (
+              <details class="rail-more">
+                <summary data-testid="wiki.backlinks.more">+ {rest.length} more backlinks →</summary>
+                <ul class="rail-links">
+                  {rest.map((link) => (
+                    <li>
+                      <a href={link.href} data-type={link.type} data-testid="wiki.backlinks.link">
+                        {link.title}
+                      </a>
+                      <p>{railExcerpt(link.summary)}</p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )
+          }
+        </section>
+        <LocalGraph title={title} type={type} neighbours={neighbours} />
+      </div>
+    </details>
+  </aside>
 </div>
 <script>
+  import { bindArticleRail } from '../lib/article-rail';
   import { bindMermaidPanels } from '../lib/mermaid-panel';
 
   bindMermaidPanels(document);
+  bindArticleRail(document);
 </script>
