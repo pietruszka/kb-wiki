@@ -42,6 +42,8 @@
   --mermaid-bg: #090b10;
   --mermaid-head-bg: rgba(255, 255, 255, 0.024);
   --mermaid-hint: #5e6678;
+  --mermaid-scroll: #1c1e22;
+  --mermaid-scroll-thumb: #319fa7;
   --grid: #ffffff09;
   --scanline: #ffffff06;
   --veil: color-mix(in srgb, var(--bg) 70%, transparent);
@@ -111,6 +113,8 @@
   --mermaid-bg: #ffffff;
   --mermaid-head-bg: rgba(255, 255, 255, 0.8);
   --mermaid-hint: #7a8294;
+  --mermaid-scroll: rgba(11, 13, 18, 0.14);
+  --mermaid-scroll-thumb: #0e7490;
   --grid: rgba(11, 13, 18, 0.05);
   --scanline: rgba(11, 13, 18, 0.02);
   --sidebar-bg: rgba(255, 255, 255, 0.7);
@@ -163,6 +167,8 @@
     --mermaid-bg: #ffffff;
     --mermaid-head-bg: rgba(255, 255, 255, 0.8);
     --mermaid-hint: #7a8294;
+    --mermaid-scroll: rgba(11, 13, 18, 0.14);
+    --mermaid-scroll-thumb: #0e7490;
     --grid: rgba(11, 13, 18, 0.05);
     --scanline: rgba(11, 13, 18, 0.02);
     --sidebar-bg: rgba(255, 255, 255, 0.7);

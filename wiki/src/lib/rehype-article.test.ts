@@ -76,7 +76,12 @@ test('a mermaid fence becomes a panel, and source and expand work', async () => 
   expect(html).toContain('mermaid-label-short');
   expect(html).toContain('[ source ]');
   expect(html).toContain('[ expand ]');
+  expect(html).toContain('mermaid-hint-desktop');
   expect(html).toContain('hover a node → linked page');
+  expect(html).toContain('mermaid-hint-mobile');
+  expect(html).toContain('swipe to scroll · [ expand ] to fit and zoom');
+  expect(html).toContain('mermaid-fade');
+  expect(html).toContain('mermaid-scroll');
   expect(html).toContain('data-mermaid-theme="dark"');
   expect(html).toContain('data-mermaid-theme="light"');
   expect(html.match(/<svg\b/g)?.length).toBeGreaterThanOrEqual(2);

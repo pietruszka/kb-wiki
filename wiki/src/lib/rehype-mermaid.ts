@@ -129,7 +129,10 @@ async function panelFor(source: string, index: number, file: string): Promise<Ha
           [text('[ expand ]')],
         ),
       ]),
-      element('div', { className: ['mermaid-canvas'] }, [themeSvg('dark', dark), themeSvg('neutral', light)]),
+      element('div', { className: ['mermaid-viewport'] }, [
+        element('div', { className: ['mermaid-canvas'] }, [themeSvg('dark', dark), themeSvg('neutral', light)]),
+        element('div', { className: ['mermaid-fade'], 'aria-hidden': 'true' }, []),
+      ]),
       element(
         'pre',
         {
@@ -141,7 +144,13 @@ async function panelFor(source: string, index: number, file: string): Promise<Ha
         },
         [element('code', {}, [text(source)])],
       ),
-      element('p', { className: ['mermaid-hint'] }, [text('hover a node → linked page')]),
+      element('div', { className: ['mermaid-scroll'], 'aria-hidden': 'true' }, [
+        element('span', { className: ['mermaid-scroll-thumb'] }, []),
+      ]),
+      element('p', { className: ['mermaid-hint', 'mermaid-hint-desktop'] }, [text('hover a node → linked page')]),
+      element('p', { className: ['mermaid-hint', 'mermaid-hint-mobile'] }, [
+        text('swipe to scroll · [ expand ] to fit and zoom'),
+      ]),
       element('dialog', { className: ['mermaid-dialog'] }, [
         panelBar(label, shortLabel, [
           element('div', { className: ['mermaid-zoom'] }, [

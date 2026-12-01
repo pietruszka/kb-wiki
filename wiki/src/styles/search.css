@@ -408,9 +408,25 @@
 
 @media (max-width: 767px) {
   .search-trigger {
+    position: relative;
+    flex: none;
     width: auto;
-    min-height: 44px;
+    height: 32px;
+    min-height: 32px;
     padding: 0 10px;
+  }
+
+  .search-trigger::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+
+  .search-trigger .search-icon {
+    display: none;
   }
 
   .search-trigger-full {

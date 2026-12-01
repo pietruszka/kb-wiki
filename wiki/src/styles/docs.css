@@ -467,10 +467,10 @@
     background-image:
       linear-gradient(
         90deg,
-        transparent 306px,
-        var(--veil) 360px,
-        var(--veil) 932px,
-        transparent 986px
+        transparent calc((100% - 1360px) / 2 + 306px),
+        var(--veil) calc((100% - 1360px) / 2 + 360px),
+        var(--veil) calc((100% - 1360px) / 2 + 932px),
+        transparent calc((100% - 1360px) / 2 + 986px)
       ),
       repeating-linear-gradient(to bottom, var(--scanline) 0 1px, transparent 1px 4px),
       linear-gradient(to right, var(--grid) 1px, transparent 1px),
@@ -484,7 +484,7 @@
     grid-template-columns: 272px 64px 620px 60px 344px;
     width: 1360px;
     max-width: 100%;
-    margin: 0;
+    margin-inline: auto;
     padding: 0 0 72px;
     justify-content: start;
   }

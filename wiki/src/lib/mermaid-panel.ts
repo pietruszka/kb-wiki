@@ -391,10 +391,57 @@ function zoomMermaid(panel: ParentNode, action: 'zoom-in' | 'zoom-out' | 'zoom-f
   commitZoom(dialog, canvas, stage, mermaidZoomAround(zoom, zoom.scale * factor, view.w / 2, view.h / 2));
 }
 
+function syncMermaidScroll(canvas: HTMLElement): void {
+  const viewport = canvas.parentElement;
+  const panel = canvas.closest('.mermaid-panel');
+  const track = panel
+    ? ([...panel.children].find((child) => child.classList.contains('mermaid-scroll')) as HTMLElement | undefined)
+    : undefined;
+  if (!viewport || !track) return;
+  const max = canvas.scrollWidth - canvas.clientWidth;
+  const overflow = max > 1;
+  viewport.toggleAttribute('data-mermaid-overflow', overflow);
+  track.toggleAttribute('data-mermaid-overflow', overflow);
+  const thumb = track.querySelector<HTMLElement>('.mermaid-scroll-thumb');
+  if (!thumb || !overflow) return;
+  const trackWidth = track.clientWidth;
+  if (trackWidth <= 0) return;
+  const ratio = canvas.scrollWidth > 0 ? canvas.clientWidth / canvas.scrollWidth : 1;
+  const thumbWidth = Math.min(trackWidth, Math.max(24, ratio * trackWidth));
+  const travel = Math.max(0, trackWidth - thumbWidth);
+  const left = (canvas.scrollLeft / max) * travel;
+  thumb.style.width = `${thumbWidth}px`;
+  thumb.style.transform = `translateX(${left}px)`;
+}
+
+function watchMermaidScroll(doc: Document): void {
+  const canvases = [...doc.querySelectorAll<HTMLElement>('.mermaid-viewport > .mermaid-canvas')];
+  if (canvases.length === 0) return;
+  const syncAll = () => {
+    for (const canvas of canvases) syncMermaidScroll(canvas);
+  };
+  for (const canvas of canvases) {
+    canvas.addEventListener('scroll', () => syncMermaidScroll(canvas), { passive: true });
+  }
+  const view = doc.defaultView;
+  view?.addEventListener('resize', syncAll);
+  const Observer = view?.ResizeObserver;
+  if (Observer) {
+    const observer = new Observer(syncAll);
+    for (const canvas of canvases) {
+      observer.observe(canvas);
+      for (const svg of canvas.querySelectorAll('svg')) observer.observe(svg);
+    }
+  }
+  view?.requestAnimationFrame(syncAll);
+  syncAll();
+}
+
 /** One listener for every panel on the page. */
 export function bindMermaidPanels(doc: Document): void {
   if (doc.documentElement.hasAttribute(BOUND)) return;
   doc.documentElement.setAttribute(BOUND, '');
+  watchMermaidScroll(doc);
   doc.addEventListener('click', (event) => {
     const target = eventElement(event);
     if (!target) return;
