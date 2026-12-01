@@ -68,6 +68,18 @@ FigCraft source: `wiki.figcraft`. It is edited only through FigCraft itself (the
 | 27 | Mobile mindmap, light (@2x) | png/27-mobile-mindmap-light@2x.png |
 | 28 | Mobile mindmap expand view (@2x) | png/28-mobile-mindmap-expand@2x.png |
 | 29 | Mobile mindmap expand view, light (@2x) | png/29-mobile-mindmap-expand-light@2x.png |
+| 30 | List · vertical (numbered steps with connector), desktop dark (@2x) | png/30-list-vertical@2x.png |
+| 31 | List · vertical, desktop light (@2x) | png/31-list-vertical-light@2x.png |
+| 32 | Mobile list · vertical, fits the width (@2x) | png/32-mobile-list-vertical@2x.png |
+| 33 | Mobile list · vertical, light (@2x) | png/33-mobile-list-vertical-light@2x.png |
+| 34 | List · timeline (rail with done, current and pending steps), desktop dark (@2x) | png/34-list-timeline@2x.png |
+| 35 | List · timeline, desktop light (@2x) | png/35-list-timeline-light@2x.png |
+| 36 | Mobile list · timeline (@2x) | png/36-mobile-list-timeline@2x.png |
+| 37 | Mobile list · timeline, light (@2x) | png/37-mobile-list-timeline-light@2x.png |
+| 38 | List · stacked (cards with tag chips and accent bars), desktop dark (@2x) | png/38-list-stacked@2x.png |
+| 39 | List · stacked, desktop light (@2x) | png/39-list-stacked-light@2x.png |
+| 40 | Mobile list · stacked (@2x) | png/40-mobile-list-stacked@2x.png |
+| 41 | Mobile list · stacked, light (@2x) | png/41-mobile-list-stacked-light@2x.png |
 
 ## Mermaid chart types (frames 12–29)
 
@@ -100,6 +112,20 @@ Every chart type reuses the flowchart panel from frames 02, 06, 09 and 11 and th
   - In the article, a chart keeps its natural size and scrolls sideways. A 48 px fade at the right edge, a scroll track and the hint `swipe to scroll · [ expand ] to fit and zoom` show that there is more.
   - `[ expand ]` opens the full-screen view, fitted to the width (58% for a 620 px chart): `[ close ]` in the bar, `− fit +` controls, and a gesture hint (pinch or double-tap to zoom, drag to pan, esc or back closes).
   - The full-screen view uses the plain chart background with no grid, matching the shipped dialog.
+
+## Vertical list diagrams (frames 30–41)
+
+Three options for a one-column vertical list, for review side by side. Frames 30–41 sit below the Mermaid chart frames (y ≥ 9734).
+
+- **Not a native Mermaid chart.** Mermaid has no list chart. A list would ship either as a `flowchart TD` with these styles, or as a small Markdown block that we render ourselves at build time.
+- **Shared panel.** The same panel as the Mermaid charts. The head reads `LIST · <option> · rendered at build` with `[ source ]  [ expand ]` on desktop, and `LIST · <option>` with `[ expand ]` on mobile. Titles use Inter Medium 13 and descriptions Inter Regular 12, in the message colour.
+- **A · vertical.** Numbered steps (`01`–`04` in accent JetBrains Mono 11) in neutral boxes, joined by 1.25 px edges with chevron heads, as in the flowchart.
+- **B · timeline.** A rail with one dot per step:
+  - Done steps have a filled muted dot and a solid rail.
+  - The current step has a cyan ring with a glow, a cyan title and a `current` chip, and the rail leading to it is cyan.
+  - Pending steps have a hollow dot, muted text, a dashed `pending` chip and a dashed 3/4 rail.
+- **C · stacked.** Cards with a 3 px left accent bar and a tag chip on the right, both in the tag's role colour: `judging` violet (decision), `datasets` green (ok) and `harness` amber (warn), the same branch colours as the mindmap.
+- **Mobile.** A list has one column, so it fits the 348 px panel. There is no sideways scroll, no fade and no scroll hint, and no separate expand frame.
 
 ## Components
 
