@@ -323,9 +323,26 @@
   text-underline-offset: 0.18em;
 }
 
+.mermaid-viewport {
+  position: relative;
+}
+
 .mermaid-canvas {
   overflow-x: auto;
   padding: 16px 12px 8px;
+}
+
+.mermaid-fade,
+.mermaid-scroll {
+  display: none;
+}
+
+.mermaid-scroll-thumb {
+  display: block;
+  width: 55%;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--mermaid-scroll-thumb);
 }
 
 .mermaid-canvas svg {
@@ -385,6 +402,10 @@
   line-height: 14px;
 }
 
+.mermaid-hint-mobile {
+  display: none;
+}
+
 .mermaid-dialog {
   width: min(1100px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
@@ -418,6 +439,44 @@ html.mermaid-scroll-lock body {
 @media (max-width: 767px) {
   .mermaid-panel {
     border-radius: 8px;
+  }
+
+  .mermaid-hint-desktop {
+    display: none;
+  }
+
+  .article .mermaid-hint-mobile {
+    display: block;
+  }
+
+  .mermaid-viewport[data-mermaid-overflow] > .mermaid-fade {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: block;
+    width: 48px;
+    background: linear-gradient(90deg, transparent, var(--mermaid-bg));
+    pointer-events: none;
+  }
+
+  .mermaid-scroll[data-mermaid-overflow] {
+    display: block;
+    height: 2px;
+    margin: 0 12px 10px;
+    overflow: hidden;
+    border-radius: 1px;
+    background: var(--mermaid-scroll);
+  }
+
+  .mermaid-viewport > .mermaid-canvas {
+    scrollbar-width: none;
+  }
+
+  .mermaid-viewport > .mermaid-canvas::-webkit-scrollbar {
+    display: none;
+    height: 0;
   }
 
   .mermaid-dialog[open] {

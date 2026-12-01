@@ -128,6 +128,10 @@ body {
   line-height: 20px;
 }
 
+.header-rule {
+  display: none;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -438,7 +442,28 @@ body {
   }
 
   .nav-toggle {
+    position: relative;
     display: inline-flex;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 8px;
+    color: var(--lede);
+  }
+
+  .nav-toggle::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+
+  .nav-icon {
+    display: block;
   }
 
   .nav-list {
@@ -468,8 +493,34 @@ body {
     min-width: 44px;
   }
 
+  .topbar-end .theme-toggle,
+  .topbar-end .github {
+    display: none;
+  }
+
+  .nav-tool .theme-toggle,
+  .nav-tool .github {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: var(--radius-chip);
+  }
+
+  .nav-tool .theme-toggle {
+    border-color: transparent;
+    text-align: left;
+  }
+
+  .nav-tool .github-label {
+    display: inline;
+  }
+
   .topbar-end {
     order: 2;
+    gap: 10px;
   }
 
   .nav {
@@ -481,12 +532,27 @@ body {
   }
 
   .topbar {
-    padding-inline: 12px;
-    gap: 8px;
+    padding-inline: 16px;
+    gap: 10px;
+  }
+
+  .header-rule {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 1px);
+    display: block;
+    width: 118px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--header-rule-from), var(--header-rule-to));
+    pointer-events: none;
   }
 }
 
 @media (min-width: 768px) {
+  .nav-tool {
+    display: none;
+  }
+
   .topbar {
     padding: 0 24px;
     gap: 20px;

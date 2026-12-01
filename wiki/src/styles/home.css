@@ -110,7 +110,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
+}
+
+.article .home .try-row {
+  margin-top: 20px;
 }
 
 .try-label {
@@ -124,6 +127,8 @@
 }
 
 .article .try-row a {
+  display: inline-flex;
+  align-items: center;
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 12px;
