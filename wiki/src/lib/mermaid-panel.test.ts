@@ -109,6 +109,70 @@ test('zoom controls change the zoom state and fit resets it', () => {
   expect(dialog.dataset.mermaidZoomMode).toBe('fit');
 });
 
+function chartMarkup(): string {
+  return [
+    '<figure class="mermaid-panel" data-testid="wiki.mermaid">',
+    '<div class="mermaid-viewport"><div class="mermaid-canvas"><svg></svg></div></div>',
+    '<div class="mermaid-scroll"><span class="mermaid-scroll-thumb"></span></div>',
+    '</figure>',
+  ].join('');
+}
+
+function stubWidth(element: HTMLElement, read: () => number): void {
+  Object.defineProperty(element, 'scrollWidth', { configurable: true, get: read });
+  Object.defineProperty(element, 'clientWidth', { configurable: true, get: read });
+}
+
+test('a chart inserted after bind gets a scroll thumb', async () => {
+  const view = new Window({ width: 390, height: 800, url: 'https://example.test/kb-wiki/page' });
+  windows.push(view);
+  view.document.body.innerHTML = '<main></main>';
+  bindMermaidPanels(view.document as unknown as Document);
+
+  const main = view.document.querySelector('main');
+  if (!main) throw new Error('missing main');
+  main.innerHTML = chartMarkup();
+  const canvas = main.querySelector('.mermaid-canvas') as unknown as HTMLElement;
+  const track = main.querySelector('.mermaid-scroll') as unknown as HTMLElement;
+  stubWidth(canvas, () => 900);
+  Object.defineProperty(canvas, 'clientWidth', { configurable: true, get: () => 300 });
+  stubWidth(track, () => 280);
+
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  const thumb = track.querySelector('.mermaid-scroll-thumb') as HTMLElement;
+  expect(track.hasAttribute('data-mermaid-overflow')).toBe(true);
+  expect(Number.parseFloat(thumb.style.width)).toBeGreaterThan(0);
+});
+
+test('a late chart measures its thumb once the track has a width', async () => {
+  const view = new Window({ width: 390, height: 800, url: 'https://example.test/kb-wiki/page' });
+  windows.push(view);
+  let frames = 0;
+  const native = view.requestAnimationFrame.bind(view);
+  view.requestAnimationFrame = (callback: FrameRequestCallback) =>
+    native(() => {
+      frames += 1;
+      callback(0);
+    });
+  view.document.body.innerHTML = '<main></main>';
+  bindMermaidPanels(view.document as unknown as Document);
+
+  const main = view.document.querySelector('main');
+  if (!main) throw new Error('missing main');
+  main.innerHTML = chartMarkup();
+  const canvas = main.querySelector('.mermaid-canvas') as unknown as HTMLElement;
+  const track = main.querySelector('.mermaid-scroll') as unknown as HTMLElement;
+  stubWidth(canvas, () => 900);
+  Object.defineProperty(canvas, 'clientWidth', { configurable: true, get: () => 300 });
+  Object.defineProperty(track, 'clientWidth', { configurable: true, get: () => (frames > 1 ? 280 : 0) });
+
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  const thumb = track.querySelector('.mermaid-scroll-thumb') as HTMLElement;
+  expect(Number.parseFloat(thumb.style.width)).toBeGreaterThan(0);
+});
+
 test('a wide viewport keeps the plain expand dialog', () => {
   const { view, panel, dialog, expand } = mount(1024);
   const length = view.history.length;

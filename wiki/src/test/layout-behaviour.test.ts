@@ -94,6 +94,7 @@ test('the mobile menu holds the theme toggle and the GitHub link, and chart hint
   expect(shown(narrow, query(narrow, '.mermaid-hint-desktop'))).toBe(false);
   expect(shown(narrow, query(narrow, '.mermaid-fade'))).toBe(true);
   expect(shown(narrow, query(narrow, '.mermaid-scroll'))).toBe(true);
+  expect(shown(narrow, query(narrow, '.header-rule'))).toBe(true);
 
   const wide = mount(1280, html);
   expect(shown(wide, query(wide, '.topbar-end [data-testid="theme.toggle"]'))).toBe(true);
@@ -106,4 +107,5 @@ test('the mobile menu holds the theme toggle and the GitHub link, and chart hint
   expect(shown(wide, query(wide, '.mermaid-hint-mobile'))).toBe(false);
   expect(shown(wide, query(wide, '.mermaid-fade'))).toBe(false);
   expect(shown(wide, query(wide, '.mermaid-scroll'))).toBe(false);
+  expect(shown(wide, query(wide, '.header-rule'))).toBe(false);
 });
